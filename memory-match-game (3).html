@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Match Card Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===================== CSS VARIABLES ===================== */
+    :root {
+      --coral:     #F4623A;
+      --yellow:    #F5C842;
+      --blue:      #4BAEE8;
+      --mint:      #5CC8A0;
+      --pink:      #F9A8C9;
+      --navy:      #1E2A4A;
+      --cream:     #FDF6EC;
+      --card-back: #4BAEE8;
+    }
+
+    /* ===================== BASE ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+    }
+    #app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ===================== SCREEN 1: SETUP ===================== */
+    #setup-screen { text-align: center; padding: 2rem 1rem; }
+
+    .decorative-icons {
+      display: flex; justify-content: center;
+      gap: 1rem; font-size: 1.5rem; margin-bottom: 1rem;
+    }
+    .decorative-icons img {
+      width: 40px; height: 40px; object-fit: contain;
+    }
+
+    .game-logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.6rem;
+      color: var(--navy);
+      line-height: 1.1;
+      margin-bottom: .3rem;
+    }
+    .game-logo span { color: var(--coral); }
+    .logo-sub {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      color: var(--blue);
+      margin-bottom: 2rem;
+    }
+
+    .setup-card {
+      background: #fff;
+      border-radius: 20px;
+      border: 3px solid var(--navy);
+      padding: 2rem;
+      max-width: 420px;
+      margin: 0 auto;
+      box-shadow: 6px 6px 0 var(--navy);
+    }
+
+    .setup-label {
+      font-size: .85rem;
+      font-weight: 700;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: .5rem;
+    }
+
+    .player-count-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .count-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      background: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+    }
+    .count-btn:hover { background: var(--yellow); }
+    #player-count-display {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      color: var(--navy);
+    }
+
+    .player-input-row {
+      display: flex; align-items: center;
+      gap: .5rem; margin-bottom: .75rem;
+    }
+    .player-color-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      flex-shrink: 0;
+    }
+    .player-name-input {
+      flex: 1;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: .5rem .75rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .player-name-input:focus { border-color: var(--blue); }
+
+    .play-btn {
+      background: var(--coral);
+      color: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 50px;
+      padding: .75rem 2.5rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--navy);
+      transition: transform .1s, box-shadow .1s;
+      margin-top: 1rem;
+    }
+    .play-btn:hover  { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--navy); }
+    .play-btn:active { transform: translate(2px,2px);   box-shadow: 2px 2px 0 var(--navy); }
+
+    /* ===================== SCREEN 2: GAME ===================== */
+    #game-screen { padding: 1rem 0; }
+
+    .top-bar {
+      background: var(--navy);
+      border-radius: 14px;
+      padding: .6rem 1rem;
+      display: flex; align-items: center; gap: .5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
+    }
+    .turn-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: .9rem; color: #aab;
+    }
+    #turn-name {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem; color: var(--yellow);
+      transition: color .3s ease;
+    }
+    .scores-area {
+      display: flex; gap: .4rem;
+      flex-wrap: wrap; margin-left: auto; align-items: center;
+    }
+    .score-pill {
+      border-radius: 20px;
+      padding: .25rem .75rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: .85rem;
+      border: 2px solid rgba(0,0,0,.25);
+      color: #fff;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .score-pill.active-player {
+      transform: scale(1.1);
+      box-shadow: 0 0 8px rgba(255,255,255,0.35);
+    }
+    .timer-box {
+      background: var(--yellow);
+      border-radius: 10px;
+      border: 2px solid var(--navy);
+      padding: .25rem .6rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem; color: var(--navy);
+      margin-left: .5rem; min-width: 52px; text-align: center;
+    }
+    .timer-box.urgent {
+      background: var(--coral); color: #fff;
+      animation: pulse .5s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.05); }
+    }
+
+    .message-bar {
+      text-align: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem; color: var(--navy);
+      min-height: 1.6rem;
+      margin-bottom: .25rem;
+      transition: opacity .3s;
+    }
+
+    /* ===================== CARD GRID ===================== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .65rem;
+      margin-bottom: 1rem;
+      max-width: 560px;
+      margin-left: auto; margin-right: auto;
+    }
+
+    .card {
+      aspect-ratio: 1;
+      cursor: pointer;
+      perspective: 600px;
+      position: relative;
+    }
+    .card-inner {
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .4s cubic-bezier(.4,0,.2,1);
+      position: relative;
+    }
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute; inset: 0;
+      border-radius: 14px;
+      border: 2.5px solid var(--navy);
+      backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+    }
+    /* Card back (face-down) */
+    .card-back {
+      background: var(--blue);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,.08) 0, rgba(255,255,255,.08) 1px,
+        transparent 0, transparent 50%
+      );
+      background-size: 10px 10px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.6rem;
+      color: rgba(255,255,255,0.5);
+    }
+    /* Card front (face-up) */
+    .card-front {
+      background: #fff;
+      transform: rotateY(180deg);
+    }
+    /* Matched state */
+    .card.matched .card-front {
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+    .card.matched {
+      animation: matchPop .35s ease both;
+      pointer-events: none;
+    }
+    @keyframes matchPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .card.no-match { animation: shake .3s ease both; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%     { transform: translateX(-5px); }
+      75%     { transform: translateX(5px); }
+    }
+
+    /* ===================== SCREEN 3: WINNER ===================== */
+    #winner-screen { text-align: center; padding: 2rem 1rem; }
+    .winner-banner {
+      background: var(--navy);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 400px;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 8px 32px rgba(30,42,74,0.25);
+    }
+    .winner-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.5rem; color: var(--yellow);
+      margin-bottom: 1rem;
+    }
+    .trophy { font-size: 3rem; margin-bottom: .5rem; }
+
+    .podium-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: .5rem .75rem;
+      border-radius: 12px;
+      margin-bottom: .5rem;
+    }
+    .podium-row:nth-child(1) { background: rgba(245,200,66,.2);  border: 2px solid var(--yellow); }
+    .podium-row:nth-child(2) { background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.2); }
+    .podium-row:nth-child(3) { background: rgba(244,98,58,.1);    border: 2px solid rgba(244,98,58,.3); }
+    .podium-row:nth-child(4) { background: rgba(255,255,255,.03); border: 2px solid rgba(255,255,255,.1); }
+
+    .podium-medal { font-size: 1.3rem; margin-right: .5rem; }
+    .podium-name  {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem; color: #fff;
+      flex: 1; text-align: left;
+    }
+    .podium-pts {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem; color: var(--yellow);
+    }
+
+    .play-again-btn {
+      background: var(--mint); color: var(--navy);
+      border: 3px solid var(--navy);
+      border-radius: 50px;
+      padding: .65rem 2rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--navy);
+      transition: transform .1s, box-shadow .1s;
+    }
+    .play-again-btn:hover  { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--navy); }
+    .play-again-btn:active { transform: translate(2px,2px);   box-shadow: 2px 2px 0 var(--navy); }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SCREEN 1: SETUP ============ -->
+  <div id="setup-screen" class="screen active">
+    <div class="decorative-icons">
+      <img src="images/dog.png" alt="dog">
+      <img src="images/cat.png" alt="cat">
+      <img src="images/fox.png" alt="fox">
+      <img src="images/rabbit.png" alt="rabbit">
+      <img src="images/bullfinch.png" alt="bullfinch">
+    </div>
+    <div class="game-logo">MEMORY<br><span>MATCHING</span></div>
+    <div class="logo-sub">CARD GAME</div>
+    <div class="setup-card">
+      <div class="setup-label">Number of Players</div>
+      <div class="player-count-row">
+        <button class="count-btn" id="dec-btn">−</button>
+        <span id="player-count-display">2</span>
+        <button class="count-btn" id="inc-btn">+</button>
+      </div>
+      <div class="setup-label">Player Names</div>
+      <div id="name-inputs"></div>
+      <button class="play-btn" id="play-btn">▶ PLAY</button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN 2: GAME ============ -->
+  <div id="game-screen" class="screen">
+    <div class="top-bar">
+      <span class="turn-label">Turn:</span>
+      <span id="turn-name">Player 1</span>
+      <div class="scores-area" id="scores-area"></div>
+      <div class="timer-box" id="timer-box">20s</div>
+    </div>
+    <div class="message-bar" id="message-bar"></div>
+    <div class="card-grid" id="card-grid"></div>
+  </div>
+
+  <!-- ============ SCREEN 3: WINNER ============ -->
+  <div id="winner-screen" class="screen">
+    <div class="winner-banner">
+      <div class="trophy">🏆</div>
+      <div class="winner-title">WINNER!</div>
+      <div id="podium"></div>
+    </div>
+    <button class="play-again-btn" id="play-again-btn">↺ Play Again</button>
+  </div>
+
+</div><!-- /#app -->
+
+<script>
+  // ==========================================
+  // CONSTANTS & CONFIG
+  // ==========================================
+  const PLAYER_COLORS = ['#F4623A','#4BAEE8','#5CC8A0','#F5C842','#F9A8C9','#A78BFA'];
+  const TOTAL_PAIRS   = 8;
+  const TIME_QUANTUM  = 20;
+
+  // Revision 4: Image-based animal objects
+  // bear.png → bullfinch.png (as requested)
+  const ANIMAL_DEFS = [
+    { id: 'dog',       src: 'images/dog.png'       },
+    { id: 'cat',       src: 'images/cat.png'       },
+    { id: 'fox',       src: 'images/fox.png'       },
+    { id: 'rabbit',    src: 'images/rabbit.png'    },
+    { id: 'bullfinch', src: 'images/bullfinch.png' },
+    { id: 'penguin',   src: 'images/penguin.png'   },
+    { id: 'lion',      src: 'images/lion.png'      },
+    { id: 'panda',     src: 'images/panda.png'     },
+  ];
+
+  // ==========================================
+  // GAME STATE
+  // ==========================================
+  let players           = [];   // [{ name, color }]
+  let currentPlayerIdx  = 0;
+  let flippedCards      = [];
+  let matchedPairsCount = 0;
+  let isProcessing      = false;
+  let waktuTersisa      = TIME_QUANTUM;
+  let timerInterval     = null;
+
+  // ==========================================
+  // SCREEN NAVIGATION
+  // ==========================================
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ==========================================
+  // SETUP SCREEN LOGIC
+  // ==========================================
+  let playerCount = 2;
+
+  function renderNameInputs() {
+    const container = document.getElementById('name-inputs');
+    container.innerHTML = '';
+    for (let i = 0; i < playerCount; i++) {
+      const row = document.createElement('div');
+      row.className = 'player-input-row';
+      const dot = document.createElement('div');
+      dot.className = 'player-color-dot';
+      dot.style.background = PLAYER_COLORS[i];
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'player-name-input';
+      input.placeholder = `Player ${i + 1}`;
+      input.value = `Player ${i + 1}`;
+      row.appendChild(dot);
+      row.appendChild(input);
+      container.appendChild(row);
+    }
+  }
+
+  document.getElementById('dec-btn').addEventListener('click', () => {
+    if (playerCount > 2) {
+      playerCount--;
+      document.getElementById('player-count-display').textContent = playerCount;
+      renderNameInputs();
+    }
+  });
+
+  document.getElementById('inc-btn').addEventListener('click', () => {
+    if (playerCount < 4) {
+      playerCount++;
+      document.getElementById('player-count-display').textContent = playerCount;
+      renderNameInputs();
+    }
+  });
+
+  document.getElementById('play-btn').addEventListener('click', startGame);
+  document.getElementById('play-again-btn').addEventListener('click', () => showScreen('setup-screen'));
+
+  // Initialise name inputs on load
+  renderNameInputs();
+
+  // ==========================================
+  // REVISION 1: FISHER-YATES SHUFFLE HELPERS
+  // ==========================================
+  function fisherYatesShuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getNextPlayerIndex(currentIndex, totalPlayers) {
+    const others = [];
+    for (let i = 0; i < totalPlayers; i++) {
+      if (i !== currentIndex) others.push(i);
+    }
+    fisherYatesShuffle(others);
+    return others[0];
+  }
+
+  // ==========================================
+  // START GAME
+  // ==========================================
+  function startGame() {
+    // Read player names
+    players = [];
+    const inputs = document.querySelectorAll('.player-name-input');
+    inputs.forEach((input, i) => {
+      players.push({
+        name:  input.value.trim() || `Player ${i + 1}`,
+        color: PLAYER_COLORS[i],
+        score: 0,
+      });
+    });
+
+    // Revision 1: First player chosen via Fisher-Yates
+    const allIndices = players.map((_, i) => i);
+    fisherYatesShuffle(allIndices);
+    currentPlayerIdx = allIndices[0];
+
+    flippedCards      = [];
+    matchedPairsCount = 0;
+    isProcessing      = false;
+
+    showScreen('game-screen');
+    generateCards();
+    updateScorePills();
+    updateTurnDisplay();
+    resetTimer();
+  }
+
+  // ==========================================
+  // REVISION 2: RE-SHUFFLE UNMATCHED CARDS
+  // ==========================================
+  function reshuffleUnmatchedCards() {
+    const grid          = document.getElementById('card-grid');
+    const unmatchedCards = [...grid.querySelectorAll('.card:not(.matched)')];
+    const animalIds      = unmatchedCards.map(c => c.dataset.animalId);
+
+    fisherYatesShuffle(animalIds);
+
+    unmatchedCards.forEach((card, idx) => {
+      const newId  = animalIds[idx];
+      const newSrc = ANIMAL_DEFS.find(a => a.id === newId).src;
+      card.dataset.animalId = newId;
+      const frontFace = card.querySelector('.card-front');
+      frontFace.innerHTML = `<img src="${newSrc}" alt="${newId}" style="width:60%;height:60%;object-fit:contain;">`;
+    });
+  }
+
+  // ==========================================
+  // GENERATE CARDS
+  // ==========================================
+  function generateCards() {
+    const grid = document.getElementById('card-grid');
+    grid.innerHTML = '';
+
+    // Build a doubled deck and shuffle
+    let deck = [...ANIMAL_DEFS, ...ANIMAL_DEFS];
+    fisherYatesShuffle(deck);
+
+    deck.forEach((animal) => {
+      const card = document.createElement('div');
+      card.classList.add('card');
+      card.dataset.animalId = animal.id;
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">?</div>
+          <div class="card-face card-front">
+            <img src="${animal.src}" alt="${animal.id}" style="width:60%;height:60%;object-fit:contain;">
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => handleCardClick(card));
+      grid.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // CARD CLICK HANDLER
+  // ==========================================
+  function handleCardClick(card) {
+    if (isProcessing || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+    card.classList.add('flipped');
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+      isProcessing = true;
+      checkForMatch();
+    }
+  }
+
+  function checkForMatch() {
+    const [card1, card2] = flippedCards;
+    const isMatch = card1.dataset.animalId === card2.dataset.animalId;
+
+    if (isMatch) {
+      setTimeout(() => {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        players[currentPlayerIdx].score += 10;
+        matchedPairsCount++;
+        flippedCards  = [];
+        isProcessing  = false;
+
+        setMessage(`✓ Match! ${players[currentPlayerIdx].name} gets 10 points!`);
+        updateScorePills();
+
+        if (matchedPairsCount === TOTAL_PAIRS) {
+          endGame();
+        }
+        // Timer keeps counting — no reset on match
+      }, 500);
+    } else {
+      card1.classList.add('no-match');
+      card2.classList.add('no-match');
+      setTimeout(() => {
+        // Flip cards back — same player continues, timer drives turn changes
+        card1.classList.remove('flipped', 'no-match');
+        card2.classList.remove('flipped', 'no-match');
+        flippedCards = [];
+        isProcessing = false;
+        setMessage(`✗ No match! Keep trying, ${players[currentPlayerIdx].name}.`);
+        // Resume the countdown for the same player (don't reset it)
+      }, 1000);
+    }
+  }
+
+  // ==========================================
+  // TURN MANAGEMENT
+  // ==========================================
+  function nextPlayer() {
+    // Revision 2: reshuffle only after cards are fully face-down
+    reshuffleUnmatchedCards();
+
+    // Revision 1: Fisher-Yates next player
+    currentPlayerIdx = getNextPlayerIndex(currentPlayerIdx, players.length);
+
+    flippedCards = [];
+    isProcessing = false;
+
+    setMessage(`➤ It's ${players[currentPlayerIdx].name}'s turn!`);
+    updateTurnDisplay();
+    updateScorePills();
+    resetTimer();
+  }
+
+  // ==========================================
+  // TIMER
+  // ==========================================
+  function resetTimer() {
+    waktuTersisa = TIME_QUANTUM;
+    updateTimerDisplay(waktuTersisa);
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+      waktuTersisa--;
+      updateTimerDisplay(waktuTersisa);
+
+      if (waktuTersisa <= 0) {
+        clearInterval(timerInterval);
+        setMessage(`⏳ Time's up! ${players[currentPlayerIdx].name}'s turn ends.`);
+        // Flip back any card the player had opened before time ran out
+        flippedCards.forEach(c => c.classList.remove('flipped'));
+        flippedCards = [];
+        isProcessing = false;
+        // Wait for flip-back animation (.4s) before reshuffling
+        setTimeout(() => nextPlayer(), 450);
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay(t) {
+    const el = document.getElementById('timer-box');
+    el.textContent = `${t}s`;
+    el.classList.toggle('urgent', t <= 5);
+  }
+
+  // ==========================================
+  // UI UPDATES
+  // ==========================================
+  function updateTurnDisplay() {
+    const nameEl = document.getElementById('turn-name');
+    nameEl.textContent = players[currentPlayerIdx].name;
+    nameEl.style.color = players[currentPlayerIdx].color;
+
+    document.querySelectorAll('.score-pill').forEach((pill, i) => {
+      pill.classList.toggle('active-player', i === currentPlayerIdx);
+    });
+  }
+
+  function updateScorePills() {
+    const area = document.getElementById('scores-area');
+    area.innerHTML = '';
+    players.forEach((p, i) => {
+      const pill = document.createElement('div');
+      pill.className = 'score-pill';
+      if (i === currentPlayerIdx) pill.classList.add('active-player');
+      pill.style.background = p.color;
+      pill.textContent = `${p.name}: ${p.score}`;
+      area.appendChild(pill);
+    });
+  }
+
+  function setMessage(text) {
+    document.getElementById('message-bar').textContent = text;
+  }
+
+  // ==========================================
+  // END GAME
+  // ==========================================
+  function endGame() {
+    clearInterval(timerInterval);
+
+    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const medals  = ['🥇','🥈','🥉','4️⃣'];
+
+    const podium = document.getElementById('podium');
+    podium.innerHTML = '';
+    sorted.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'podium-row';
+      row.innerHTML = `
+        <span class="podium-medal">${medals[i]}</span>
+        <span class="podium-name">${p.name}</span>
+        <span class="podium-pts">${p.score} pts</span>
+      `;
+      podium.appendChild(row);
+    });
+
+    showScreen('winner-screen');
+  }
+</script>
+</body>
+</html>
